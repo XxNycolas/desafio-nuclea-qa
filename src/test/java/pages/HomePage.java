@@ -14,11 +14,12 @@ public class HomePage {
 
     // Locators
     private final By searchBox = By.id("twotabsearchtextbox");
-    private final By cookieAcceptBtn = By.id("sp-cc-accept"); // botão "Aceitar cookies" (quando existe)
+    private final By cookieAcceptBtn = By.id("sp-cc-accept");
     private final By suggestionsPanel = By.id("nav-flyout-searchAjax");
     private final By suggestionsItems = By.cssSelector("#nav-flyout-searchAjax .s-suggestion");
-    // fallback (Amazon muda classes às vezes)
     private final By suggestionsItemsAlt = By.cssSelector("[aria-label='Sugestões de pesquisa'] .s-suggestion");
+    private final By hamburgerBtn = By.id("nav-hamburger-menu");
+    private final By navMenu = By.id("nav-main");
 
     public HomePage(WebDriver driver) {
         this.driver = driver;
@@ -37,7 +38,7 @@ public class HomePage {
                     .until(ExpectedConditions.elementToBeClickable(cookieAcceptBtn))
                     .click();
         } catch (TimeoutException ignored) {
-            // sem banner — segue o jogo
+            // sem banner de cookies
         }
     }
 
@@ -45,17 +46,15 @@ public class HomePage {
         WebElement box = wait.until(ExpectedConditions.elementToBeClickable(searchBox));
         box.click();
         box.clear();
-        box.sendKeys(text); // digite 5+ caracteres p/ forçar sugestões
+        box.sendKeys(text); // digite 5+ caracteres para sugestões
     }
 
-    /** Espera até ter pelo menos uma sugestão e retorna a lista encontrada */
     public List<WebElement> waitAndGetSuggestions() {
-        // Tenta tornar o painel visível (nem sempre ele recebe 'visible')
         try {
             wait.until(ExpectedConditions.visibilityOfElementLocated(suggestionsPanel));
-        } catch (TimeoutException ignored) {}
+        } catch (TimeoutException ignored) {
+        }
 
-        // Espera até existir ao menos 1 item (com fallback)
         wait.until(d -> d.findElements(suggestionsItems).size() > 0
                 || d.findElements(suggestionsItemsAlt).size() > 0);
 
@@ -64,5 +63,13 @@ public class HomePage {
             items = driver.findElements(suggestionsItemsAlt);
         }
         return items;
+    }
+
+    public boolean isNavMenuVisible() {
+        return !driver.findElements(navMenu).isEmpty();
+    }
+
+    public boolean isHamburgerVisible() {
+        return !driver.findElements(hamburgerBtn).isEmpty();
     }
 }

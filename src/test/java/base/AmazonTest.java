@@ -12,7 +12,10 @@ public class AmazonTest {
 
     @BeforeEach
     void setUp() {
-        WebDriverManager.chromedriver().setup();
+        WebDriverManager.chromedriver()
+                .clearDriverCache()
+                .clearResolutionCache()
+                .setup();
         driver = new ChromeDriver();
         driver.manage().window().maximize();
         driver.get("https://www.amazon.com.br");

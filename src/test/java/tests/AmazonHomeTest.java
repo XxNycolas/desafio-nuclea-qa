@@ -28,8 +28,24 @@ public class AmazonHomeTest extends AmazonTest {
     public void testeMenuNavegacao() {
         HomePage homePage = new HomePage(driver);
         Assertions.assertTrue(
-                homePage.waitAndGetSuggestions().size()>0,
+                homePage.isNavMenuVisible(),
                 "O menu navegação deveria estar visivel."
         );
+    }
+    @Test
+    public void testePerformanceCarregamento() {
+        long inicio = System.currentTimeMillis();
+
+        driver.get("https://www.amazon.com.br");
+
+        long fim = System.currentTimeMillis();
+        long duracao = fim - inicio;
+
+        System.out.println("Tempo de carregamento: " + duracao + " ms");
+
+        Assertions.assertTrue(
+                duracao < 4000,
+                "A página demorou mais de 4 segundos para carregar!"
+                );
     }
 }
